@@ -10,9 +10,10 @@ services:
     ports:
       - "80:80"
     volumes:
-      - ./nginx/financas.conf:/etc/nginx/conf.d/financas.conf
+      - ./nginx/climba.local.conf:/etc/nginx/conf.d/climba.conf
       - ./nginx/logs:/var/log/nginx
       - ./nginx/entrypoint.sh:/entrypoint.sh
+      - climba:/var/www/html
     entrypoint: /bin/sh -c "tr -d '\r' < /entrypoint.sh | /bin/sh"
     environment:
       - ENVIRONMENT=prod
