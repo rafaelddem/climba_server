@@ -1,0 +1,9 @@
+.env
+
+mariadb-data/
+climba-mariadb-data/
+
+nginx/logs/*
+!nginx/logs/.gitkeep
+
+docker-compose.override.yml

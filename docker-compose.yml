@@ -1,0 +1,64 @@
+services:
+
+  ### server inicio ###
+  climba_server:
+    build: 
+      context: ./dockerfiles/nginx
+      dockerfile: Dockerfile
+    container_name: climba_server
+    # restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/financas.conf:/etc/nginx/conf.d/financas.conf
+      - ./nginx/logs:/var/log/nginx
+      - ./nginx/entrypoint.sh:/entrypoint.sh
+    entrypoint: /bin/sh -c "tr -d '\r' < /entrypoint.sh | /bin/sh"
+    environment:
+      - ENVIRONMENT=prod
+    networks:
+      - climba
+    depends_on:
+      - climba_sistema
+  ### server final ###
+
+  ### climba inicio ###
+  climba_database:
+    image: mariadb:11.7
+    container_name: climba_database
+    # restart: always
+    environment:
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - "./climba-mariadb-data:/var/lib/mysql"
+    ports:
+      - 3306:3306
+    networks: 
+      - climba
+
+  climba_sistema:
+    build: 
+      context: ./dockerfiles/climba/sistema
+      dockerfile: Dockerfile
+    image: climba_sistema:1.0.0
+    container_name: climba_sistema
+    # restart: always
+    volumes:
+      - climba:/var/www/html
+    ports: 
+      - 9002:9000
+    networks: 
+      - climba
+    depends_on:
+      - climba_database
+  ### climba final ###
+
+volumes:
+  climba:
+
+networks:
+  climba:
+    driver: bridge
